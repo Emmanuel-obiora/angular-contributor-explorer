@@ -1,0 +1,41 @@
+@use "../../../../styles.scss" as *;
+
+.top-users{
+    display: flex;
+    align-items: center;
+    position: relative;
+    top: .5rem;
+}
+
+.top-users img, .top-users span{
+    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 2px solid black;
+
+    &:hover {
+    transform: translateY(4px);
+    z-index: 99 !important;
+  }
+}
+
+.top-u2{
+    left: 2rem;
+    position: absolute;
+}
+
+.top-u3{
+    left: 4rem;
+    position: absolute;
+}
+
+.avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $white;
+  font-weight: 500;
+  font-size: 1rem;
+  overflow: hidden;
+}

@@ -1,0 +1,28 @@
+[
+    {
+        "id": "u1",
+        "name": "Amara Okafor",
+        "avatar": {
+        "src": "forest-waterfall.jpg",
+        "alt": "AO"
+        }
+    },
+
+    {
+        "id": "u2",
+        "name": "Obinna Ofor",
+        "avatar": {
+        "src": "forest-waterfall.jpg",
+        "alt": "OO"
+        }
+    },
+
+    {
+        "id": "u3",
+        "name": "Bello Samuel",
+        "avatar": {
+        "src": "forest-waterfall.jpg",
+        "alt": "BS"
+        }
+    }
+]
