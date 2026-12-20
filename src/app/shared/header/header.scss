@@ -1,0 +1,54 @@
+@use '../../../styles.scss' as *;
+
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: $dark-blue;
+    border-bottom: 1px solid $line;
+    padding: 1rem 3rem;
+    width: 100vw;
+}
+
+.header-left{
+    color: $white;
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-badge{
+    background-color: $wine;
+    border: 1px solid $muted;
+    padding: .3rem;
+    border-radius: .6rem;
+}
+
+.header-right ul{
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    color: $line;
+}
+
+.header-right ul .signin{
+    background-color: $white;
+    color: $dark-blue;
+    border-radius: .6rem;
+    padding: .6rem .8rem;
+    font-size: .85rem;
+    font-weight: bold;
+
+    &:hover{
+        cursor: pointer;
+    }
+}

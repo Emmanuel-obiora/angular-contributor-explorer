@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
-import { HeroPage } from './auth/hero-page/heroPage';
+import { MainLayout } from './layouts/main-layout/main-layout';
+
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  imports: [HeroPage],
+  imports: [MainLayout],
 })
 export class App {}

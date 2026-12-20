@@ -1,0 +1,9 @@
+.layout-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.layout-content {
+  flex: 1; // Pushes the footer to the bottom when page content is short
+}

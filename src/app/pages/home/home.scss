@@ -53,6 +53,10 @@
     color: $line;
     border: none;
     border-radius: .6rem;
+
+    &:hover{
+        cursor: pointer;
+    }
 }
 
 .hero-page_disclaimer{
