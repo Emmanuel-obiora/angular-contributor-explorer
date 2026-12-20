@@ -1,13 +1,13 @@
 <header>
     <div class="header-left">
-        <lucide-icon [img]="userIcon" class="icon-badge"></lucide-icon>
+        <a routerLink="/" class="icon-badge"><lucide-icon [img]="homeIcon"></lucide-icon></a>
         <h1>Contributor Explorer</h1>
     </div>
 
     <Nav class="header-right">
         <ul>
-            <li>Contributors</li>
-            <li>Saved</li>
+            <li><a routerLink="/contributors" routerLinkActive="selected">Contributors</a></li>
+            <li><a routerLink="/saved" routerLinkActive="selected">Saved</a></li>
             <li class="signin">Sign in with GitHub</li>
         </ul>
     </Nav>

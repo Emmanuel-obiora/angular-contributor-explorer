@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { Header } from '../../shared/header/header';
 
 @Component({
   selector: 'app-explore',
-  imports: [Header],
+  imports: [],
   templateUrl: './explore.html',
   styleUrl: './explore.scss',
 })

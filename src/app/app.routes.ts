@@ -4,21 +4,40 @@ import { Home } from './pages/home/home';
 import { Explore } from './pages/explore/explore';
 
 export const routes: Routes = [
-    // Pages WITH Header & Footer
-  {
-    path: '',
-    component: MainLayout,
-    children: [
-      { path: '', redirectTo: 'home', pathMatch: 'full' },
-      { path: 'home', component: Home },
-      { path: 'explore', component: Explore }
-      // Add any new pages here to automatically get the header & footer
-    ]
-  },
+    // Pages WITHOUT Header & Footer
+    {
+        path: '',
+        component: Home
+    },
+    {
+        path: 'home', 
+        component: Home,
+    },
 
-  // Pages WITHOUT Header & Footer
-  {
-    path: 'github-login',
-    // component: GitHubLogin
-  }
+    // Pages WITH Header & Footer
+    {
+        path: '',
+        component: MainLayout,
+        children: [
+            { 
+                path: '', 
+                redirectTo: 'explore', 
+                pathMatch: 'full'
+            },
+            { 
+                path: 'explore', 
+                component: Explore,
+            },
+            { 
+                path: 'contributors', 
+                component: Explore,
+            },
+            { 
+                path: 'saved', 
+                component: Explore,
+            }
+            // Add any new pages here to automatically get the header & footer
+        ]
+    },
+
 ];

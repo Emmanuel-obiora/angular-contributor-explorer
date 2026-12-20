@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
-import { MainLayout } from './layouts/main-layout/main-layout';
+import { RouterOutlet } from '@angular/router';
 
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  imports: [MainLayout],
+  imports: [RouterOutlet],
 })
 export class App {}

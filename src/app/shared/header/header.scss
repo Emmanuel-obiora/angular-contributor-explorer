@@ -27,9 +27,10 @@ header{
 
 .icon-badge{
     background-color: $wine;
-    border: 1px solid $muted;
-    padding: .3rem;
+    border: 1px solid $black;
+    padding: .4rem;
     border-radius: .6rem;
+    color: $white;
 }
 
 .header-right ul{
@@ -38,6 +39,10 @@ header{
     align-items: center;
     justify-content: center;
     color: $line;
+
+    & a{
+        color: $line;
+    }
 }
 
 .header-right ul .signin{
@@ -51,4 +56,9 @@ header{
     &:hover{
         cursor: pointer;
     }
+}
+
+.selected{
+    color: $white;
+    font-weight: 600;
 }

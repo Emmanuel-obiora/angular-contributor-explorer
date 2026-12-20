@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
-import { LucideAngularModule, User } from 'lucide-angular';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { LucideAngularModule, House } from 'lucide-angular';
 
 @Component({
   selector: 'app-header',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
 export class Header {
-  readonly userIcon = User;
+  readonly homeIcon = House;
 }
