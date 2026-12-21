@@ -1,4 +1,4 @@
-import { Component, input, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 
 import { TopUser } from './top-users.model';
 
@@ -11,7 +11,7 @@ import { TopUser } from './top-users.model';
 })
 export class TopUsers implements OnInit {
   topUsers = signal<TopUser[]>([]);
-  isFetching = signal(false);
+  // isFetching = signal(false);
   failedImageIds = signal<Set<string>>(new Set());
 
   ngOnInit(){

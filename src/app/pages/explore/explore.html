@@ -1,3 +1,45 @@
-<section>
-    Explore tab works
+<section class="contributors">
+    <article class="contributors-top">
+        <h1>Meet the people building Angular</h1>
+        <p>Every contributor across the Angular organization on GitHub, ranked and
+ready to explore.</p>
+        <div class="contributors-top-info">
+            <span>Sample data</span>
+            <span>Synced 12 minutes ago</span>
+        </div>
+
+        <ul class="card-grid">
+            @for(user of topUsers(); track user.id){
+                <li class="card-item">
+                    <article class="card">
+                        <div class="card-body">
+                            <span class="user-details">
+                                @if(user.avatar.src && !failedImageIds().has(user.id)){
+                                    <img [src]="user.avatar.src" [alt]="user.avatar.alt" (error)="onImageError(user.id)">
+                                }@else {
+                                    <span class="avatar-fallback top-{{user.id}}" [style.background-color]="getAvatarColor(user)">{{ getInitials(user) }}</span>
+                                }
+                                <div class="user-names">
+                                    <h3>{{user.firstName + " " + user.lastName}}</h3>
+                                    <p>@{{user.userName}}</p>
+                                </div>
+                            </span>
+                            <span class="user-id">#{{user.id}}</span>
+                        </div>
+    
+                        <div class="card-footer">
+                            <p>{{user.contributions | number}} contributions</p>
+                            <p>{{user.followers | number}} followers</p>
+                        </div>
+                    </article>
+                </li>
+            }
+        </ul>
+    </article>
+
+    <!-- Table -->
+     <div class="contributors-bottom">
+
+     </div>
+
 </section>

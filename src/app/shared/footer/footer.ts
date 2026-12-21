@@ -9,7 +9,7 @@ import { LucideAngularModule, Copyright } from 'lucide-angular';
 })
 export class Footer implements OnInit {
   currentYear = signal<number>(0);
-  readonly copyIcon = Copyright
+  readonly copyrightIcon = Copyright
 
   ngOnInit(){
     const year:number = new Date().getFullYear();

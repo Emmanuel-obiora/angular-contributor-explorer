@@ -1,0 +1,101 @@
+@use '../../../styles.scss' as *;
+
+.contributors{
+    display: grid;
+    position: relative;
+}
+
+.contributors-top{
+    display: inherit;
+    row-gap: .5rem;
+    background-color: $dark-blue;
+    padding: 3rem 3rem 5rem 3rem;
+
+    & h1{
+        color: $white;
+    }
+
+    & p{
+        color: $muted;
+    }
+
+    &-info{
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        & span{
+            padding: .2rem .6rem;
+            border-radius: .6rem;
+            border: 1px solid $muted;
+            color: $muted;
+            font-size: .8rem;
+        }
+    }
+}
+
+.card-grid{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(min(100%, 385px), 1fr));
+    column-gap: 1rem;
+    position: absolute;
+    bottom: -3.5rem;
+}
+
+.card{
+    background-color: $white;
+    border: 1px solid $line;
+    border-radius: 1rem;
+    display: grid;
+    padding: 1rem 1.5rem;
+
+    &-body{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid $line;
+        padding-bottom: .7rem;
+
+        & .user-details{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .3rem;
+
+            & img, span{
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                border: 2px solid $line;
+            }
+
+            & .avatar-fallback {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: $white;
+                font-weight: 500;
+                font-size: 1rem;
+                overflow: hidden;
+            }
+
+            & .user-names h3{
+                font-weight: 600;
+            }
+        }
+
+        & .user-id{
+            color: $wine;
+            font-weight: 600;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+    }
+
+    &-footer{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: .5rem;
+    }
+}
