@@ -2,10 +2,11 @@ import { Component, signal, OnInit } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 
 import { TopUser } from '../home/top-users/top-users.model';
+import { ContributorTable } from './contributor-table/contributor-table';
 
 @Component({
   selector: 'app-explore',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, ContributorTable],
   templateUrl: './explore.html',
   styleUrl: './explore.scss',
 })
@@ -50,7 +51,7 @@ export class Explore implements OnInit {
         "lastName": "Okafor",
         "userName": "panther",
         "avatar": {
-          "src": "assets/images/dummy-187.jpg",
+          "src": "assets/images/dummy-1.jpg",
           "alt": "image logo"
         },
         "contributions": "4000",

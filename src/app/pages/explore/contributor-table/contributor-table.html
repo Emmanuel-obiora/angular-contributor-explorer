@@ -1,1 +1,137 @@
-<p>contributor-table works!</p>
+<section class="table-card">
+  <div class="toolbar">
+    <div class="search-box">
+      <lucide-icon [img]="SearchIcon" [size]="18" class="search-icon"></lucide-icon>
+      <input
+        type="text"
+        placeholder="Search GitHub username..."
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <select [value]="selectedType()" (change)="onTypeChange($event)" class="filter-select">
+      <option value="ALL">Sort by</option>
+      <option value="Contribution">Contributions</option>
+      <option value="Follower">Followers</option>
+      <option value="Public-repo">Public repos</option>
+      <option value="Public-gist">Public gists</option>
+    </select>
+  </div>
+
+  <!-- Error Banner / Toast -->
+  <!-- @if (errorMessage()) {
+    <div class="error-banner">{{ errorMessage() }}</div>
+  } -->
+
+  <table class="contributors-table">
+    <thead>
+      <tr>
+        <th scope="col">Rank</th>
+        <th scope="col">Contributor</th>
+        <th scope="col">Contributions</th>
+        <th scope="col">Followers</th>
+        <th scope="col">Repos</th>
+        <th scope="col">Gist</th>
+        <th scope="col">Save</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (contributor of paginatedContributors(); track contributor.id; let i = $index) {
+        <tr>
+          <!-- Overall Rank across pages -->
+          <td class="rank-cell">#{{ (currentPage() - 1) * pageSize() + i + 1 }}</td>
+
+          <!-- Avatar + Username -->
+          <td>
+            <div class="contributor-info">
+              <div class="avatar-wrapper">
+                @if (contributor.avatar_url && !failedImageIds().has(contributor.id)) {
+                  <img
+                    [src]="contributor.avatar_url"
+                    [alt]="contributor.login"
+                    (error)="onImageError(contributor.id)"
+                    class="avatar-media"
+                  />
+                } @else {
+                  <div
+                    class="avatar-fallback"
+                    [style.background-color]="getAvatarColor(contributor.login)"
+                  >
+                    {{ getInitials(contributor.login) }}
+                  </div>
+                }
+              </div>
+              <span class="username">{{ contributor.login }}</span>
+            </div>
+          </td>
+
+          <!-- User / Bot Badge -->
+          <td>
+            <span class="contributions">
+                <!-- <lucide-icon [img]="contributionIcon" [size]="16"></lucide-icon> -->
+              {{ contributor.contributions | number }}
+            </span>
+          </td>
+
+          <td>
+            <span class="contributor-follower">
+              {{ contributor.followers | number }}
+            </span>
+          </td>
+          
+          <td>
+            <span class="contributor-repo">
+              {{ contributor.publicRepos | number}}
+            </span>
+          </td>
+
+          <td>
+            <span class="contributor-gist">
+              {{ contributor.publicGists | number }}
+            </span>
+          </td>
+
+          <td>
+            <span class="save-contributor">
+              <lucide-icon [img]="saveIcon" [size]="16"></lucide-icon>
+            </span>
+          </td>          
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="empty-state">
+            @if (contributors().length === 0 && !errorMessage()) {
+              Loading Angular contributors...
+            } @else {
+              No contributors match "{{ searchQuery() }}".
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <span class="page-info">
+      Showing {{ paginatedContributors().length }} of
+      {{ filteredContributors().length }} contributors (Page {{ currentPage() }} of
+      {{ totalPages() }})
+    </span>
+
+    <div class="page-buttons">
+      <button type="button" (click)="goToPage(currentPage() - 1)" [disabled]="currentPage() === 1">
+        Previous
+      </button>
+
+      <button
+        type="button"
+        (click)="goToPage(currentPage() + 1)"
+        [disabled]="currentPage() === totalPages()"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</section>

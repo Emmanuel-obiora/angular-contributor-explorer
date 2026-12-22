@@ -39,7 +39,7 @@
     grid-template-columns: repeat(3, minmax(min(100%, 385px), 1fr));
     column-gap: 1rem;
     position: absolute;
-    bottom: -3.5rem;
+    top: 10.5rem;
 }
 
 .card{
@@ -98,4 +98,8 @@
         justify-content: space-between;
         padding-top: .5rem;
     }
+}
+
+.contributors-bottom{
+    padding: 5rem 3rem 3rem 3rem;
 }
