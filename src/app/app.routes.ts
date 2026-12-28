@@ -29,7 +29,7 @@ export const routes: Routes = [
                 component: Explore,
             },
             { 
-                path: 'contributors', 
+                path: 'contributor/:id', 
                 component: Explore,
             },
             { 

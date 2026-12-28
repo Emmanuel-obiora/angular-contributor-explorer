@@ -1,6 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 
-import { TopUser } from './top-users.model';
+import { Contributor } from '../../explore/explore.model';
+import { ExploreService } from '../../explore/explore.service';
 
 
 @Component({
@@ -9,17 +12,17 @@ import { TopUser } from './top-users.model';
   templateUrl: './top-users.html',
   styleUrl: './top-users.scss',
 })
-export class TopUsers implements OnInit {
-  topUsers = signal<TopUser[]>([]);
-  // isFetching = signal(false);
-  failedImageIds = signal<Set<string>>(new Set());
+export class TopUsers {
+  failedImageIds = signal<Set<number>>(new Set());
 
-  ngOnInit(){
-    this.topUsers.set(this.dummyData);
-  }
+  private readonly exploreService = inject(ExploreService);
+
+  topUsers = toSignal(
+  this.exploreService.getTopThreeContributors().pipe(catchError(() => of([]))),
+  { initialValue: [] })
 
 
-  onImageError(userId: string) {
+  onImageError(userId: number) {
     this.failedImageIds.update(ids => {
       const updated = new Set(ids);
       updated.add(userId);
@@ -27,14 +30,13 @@ export class TopUsers implements OnInit {
     });
   }
 
-  getInitials(user: TopUser): string {
-    const first = user.firstName?.charAt(0) ?? '';
-    const last = user.lastName?.charAt(0) ?? '';
-    return `${first}${last}`.toUpperCase();
+  getInitials(user: Contributor): string {
+    const name = user.name?.charAt(0) ?? '';
+    return name.toUpperCase();
   }
 
-  getAvatarColor(user: TopUser): string {
-    const fullName = `${user.firstName}${user.lastName}`;
+  getAvatarColor(user: Contributor): string {
+    const fullName = user.name ?? '';
     let hash = 0;
 
     for (let i = 0; i < fullName.length; i++) {
@@ -44,38 +46,6 @@ export class TopUsers implements OnInit {
     const index = Math.abs(hash) % this.avatarColors.length;
     return this.avatarColors[index];
   }
-
-  private readonly dummyData = [
-    {
-        "id": "u1",
-        "firstName": "Amara",
-        "lastName": "Okafor",
-        "avatar": {
-          "src": "assets/images/dummy-1.jpg",
-          "alt": "AO"
-        }
-    },
-
-    {
-        "id": "u2",
-        "firstName": "Obinna",
-        "lastName": "Ofor",
-        "avatar": {
-          "src": "assets/images/dummy-2.jpg",
-          "alt": "OO"
-        }
-    },
-
-    {
-        "id": "u3",
-        "firstName": "Bello",
-        "lastName": "Samuel",
-        "avatar": {
-          "src": "assets/images/dummy-3.jpg",
-          "alt": "BS"
-        }
-    }
-  ]
 
   private readonly avatarColors = [
     '#b31459', // Rose Pink

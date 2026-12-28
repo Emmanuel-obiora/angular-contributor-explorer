@@ -2,8 +2,8 @@
 <div class="top-users">
     
   @for (user of topUsers(); track user.id) {
-    @if(user.avatar.src && !failedImageIds().has(user.id)){
-        <img class="top-{{user.id}}" [src]="user.avatar.src" [alt]="user.avatar.alt" (error)="onImageError(user.id)" />
+    @if(user.avatar_url && !failedImageIds().has(user.id)){
+        <img class="top-{{user.id}}" [src]="user.avatar_url" [alt]="user.login" (error)="onImageError(user.id)" />
     } @else {
         <span class="avatar-fallback top-{{user.id}}" [style.background-color]="getAvatarColor(user)">{{ getInitials(user) }}</span>
     }

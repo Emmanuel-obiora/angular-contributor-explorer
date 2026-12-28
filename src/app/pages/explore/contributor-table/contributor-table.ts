@@ -1,42 +1,40 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component, inject, signal, computed, HostListener } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
-import { catchError, of } from 'rxjs';
-import { LucideAngularModule, Search, Save } from 'lucide-angular';
+import { LucideAngularModule, Search, Save, EllipsisVertical, Eye } from 'lucide-angular';
+import { catchError, of, tap } from 'rxjs';
+import { RouterLink } from '@angular/router';
 
-import { GitHubContributor } from './contributor-table.model';
+import { ExploreService } from '../explore.service';
 
 @Component({
   selector: 'app-contributor-table',
-  imports: [DecimalPipe, LucideAngularModule],
+  imports: [DecimalPipe, LucideAngularModule, RouterLink],
   templateUrl: './contributor-table.html',
   styleUrl: './contributor-table.scss',
 })
 export class ContributorTable {
-  private http = inject(HttpClient);
+  private readonly exploreService = inject(ExploreService);
 
   // Icons
   readonly SearchIcon = Search;
   readonly saveIcon = Save;
+  readonly EllipsisIcon = EllipsisVertical;
+  readonly EyeIcon = Eye;
 
   // Loading & Error states
   isLoading = signal<boolean>(true);
-  errorMessage = signal<string | null>(null);
   failedImageIds = signal<Set<number>>(new Set());
 
   // Fetch Angular GitHub contributors and convert Observable -> Signal
   contributors = toSignal(
-    this.http
-      .get<GitHubContributor[]>(
-        'https://github.com'
-      )
-      .pipe(
-        catchError(() => {
-          this.errorMessage.set('Failed to load Angular contributors from GitHub.');
-          return of([]);
-        })
-      ),
+    this.exploreService.getAllContributors().pipe(
+      tap(() => this.isLoading.set(false)),
+      catchError(() => {
+        this.isLoading.set(false);
+        return of([]);
+      })
+    ),
     { initialValue: [] }
   );
 
@@ -44,7 +42,7 @@ export class ContributorTable {
   searchQuery = signal<string>('');
   selectedType = signal<string>('ALL');
   currentPage = signal<number>(1);
-  pageSize = signal<number>(10);
+  pageSize = signal<number>(20);
 
   // Filtered list derived from contributors()
   filteredContributors = computed(() => {
@@ -53,7 +51,7 @@ export class ContributorTable {
 
     return this.contributors().filter(contributor => {
       const matchesSearch = !query || contributor.login.toLowerCase().includes(query);
-      const matchesType = type === 'ALL' || contributor.type === type;
+      const matchesType = type === 'ALL' || contributor.type === type || contributor.login === type;
       return matchesSearch && matchesType;
     });
   });
@@ -105,5 +103,19 @@ export class ContributorTable {
     if (page >= 1 && page <= this.totalPages()) {
       this.currentPage.set(page);
     }
+  }
+
+  // Stores the ID of the row whose dropdown is currently open
+  openMenuUserId = signal<number | null>(null);
+
+  toggleMenu(event: Event, userId: number): void {
+    event.stopPropagation(); // Prevents the document click listener from closing it immediately
+    this.openMenuUserId.update(current => (current === userId ? null : userId));
+  }
+
+  // Closes the dropdown whenever the user clicks anywhere else on the page
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.openMenuUserId.set(null);
   }
 }

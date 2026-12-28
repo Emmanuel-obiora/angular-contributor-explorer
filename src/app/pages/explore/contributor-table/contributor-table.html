@@ -12,17 +12,11 @@
 
     <select [value]="selectedType()" (change)="onTypeChange($event)" class="filter-select">
       <option value="ALL">Sort by</option>
-      <option value="Contribution">Contributions</option>
-      <option value="Follower">Followers</option>
-      <option value="Public-repo">Public repos</option>
-      <option value="Public-gist">Public gists</option>
+      <option value="User">Users</option>
+      <option value="Bot">Bot</option>
+      <option value="angular-robot">Angular Robot</option>
     </select>
   </div>
-
-  <!-- Error Banner / Toast -->
-  <!-- @if (errorMessage()) {
-    <div class="error-banner">{{ errorMessage() }}</div>
-  } -->
 
   <table class="contributors-table">
     <thead>
@@ -76,19 +70,19 @@
 
           <td>
             <span class="contributor-follower">
-              {{ contributor.followers | number }}
+              {{ contributor.followers| number }}
             </span>
           </td>
           
           <td>
             <span class="contributor-repo">
-              {{ contributor.publicRepos | number}}
+              {{ contributor.public_repos| number}}
             </span>
           </td>
 
           <td>
             <span class="contributor-gist">
-              {{ contributor.publicGists | number }}
+              {{ contributor.public_gists | number }}
             </span>
           </td>
 
@@ -96,12 +90,39 @@
             <span class="save-contributor">
               <lucide-icon [img]="saveIcon" [size]="16"></lucide-icon>
             </span>
-          </td>          
+          </td> 
+          
+          <!-- Ellipsis Action Menu Column -->
+          <td class="actions-cell">
+            <div class="dropdown-wrapper">
+              <button
+                type="button"
+                class="ellipsis-btn"
+                aria-label="Contributor actions"
+                (click)="toggleMenu($event, contributor.id)"
+              >
+                <lucide-icon [img]="EllipsisIcon" [size]="18"></lucide-icon>
+              </button>
+
+              @if (openMenuUserId() === contributor.id) {
+                <div class="dropdown-menu" (click)="$event.stopPropagation()">
+                  <a
+                    [routerLink]="['/contributors', contributor.id]"
+                    class="dropdown-item"
+                    (click)="openMenuUserId.set(null)"
+                  >
+                    <lucide-icon [img]="EyeIcon" [size]="16"></lucide-icon>
+                    <span>View Details</span>
+                  </a>
+                </div>
+              }
+            </div>
+          </td>
         </tr>
       } @empty {
         <tr>
           <td colspan="5" class="empty-state">
-            @if (contributors().length === 0 && !errorMessage()) {
+            @if (contributors().length === 0) {
               Loading Angular contributors...
             } @else {
               No contributors match "{{ searchQuery() }}".

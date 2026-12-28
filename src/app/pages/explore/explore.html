@@ -5,7 +5,10 @@
 ready to explore.</p>
         <div class="contributors-top-info">
             <span>Sample data</span>
-            <span>Synced 12 minutes ago</span>
+
+            @if (lastUpdatedText(); as updatedTime) {
+                <span class="last-updated">{{ updatedTime }}</span>
+            }
         </div>
 
         <ul class="card-grid">
@@ -14,17 +17,17 @@ ready to explore.</p>
                     <article class="card">
                         <div class="card-body">
                             <span class="user-details">
-                                @if(user.avatar.src && !failedImageIds().has(user.id)){
-                                    <img [src]="user.avatar.src" [alt]="user.avatar.alt" (error)="onImageError(user.id)">
+                                @if(user.avatar_url && !failedImageIds().has(user.id)){
+                                    <img [src]="user.avatar_url" [alt]="user.login" (error)="onImageError(user.id)">
                                 }@else {
                                     <span class="avatar-fallback top-{{user.id}}" [style.background-color]="getAvatarColor(user)">{{ getInitials(user) }}</span>
                                 }
                                 <div class="user-names">
-                                    <h3>{{user.firstName + " " + user.lastName}}</h3>
-                                    <p>@{{user.userName}}</p>
+                                    <h3>{{user.name}}</h3>
+                                    <p>@{{user.login}}</p>
                                 </div>
                             </span>
-                            <span class="user-id">#{{user.id}}</span>
+                            <span class="user-id">#{{ $index + 1 }}</span>
                         </div>
     
                         <div class="card-footer">
