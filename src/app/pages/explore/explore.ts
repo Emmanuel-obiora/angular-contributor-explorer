@@ -55,15 +55,6 @@ export class Explore {
         : `Last updated ${diffHours} hours ago`;
     });
 
-  //  selectedContributor = signal<Contributor | null>(null);
-
-  // 3. Load single contributor on demand (e.g., when clicking a table row)
-  // viewContributor(id: number): void {
-  //   this.exploreService.getContributorById(id).subscribe({
-  //     next: (contributor) => this.selectedContributor.set(contributor),
-  //     error: (err) => console.error('Failed to fetch contributor:', err)
-  //   });
-
   onImageError(userId: number) {
     this.failedImageIds.update(ids => {
       const updated = new Set(ids);

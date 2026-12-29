@@ -1,1 +1,104 @@
-<p>contributor-details works!</p>
+<div class="details-container">
+  <a routerLink="/explore" class="back-link">
+    <lucide-icon [img]="ArrowLeftIcon" [size]="18"></lucide-icon>
+    <span>Back to all Contributors</span>
+  </a>
+
+  @if (selectedContributor(); as user) {
+    <section class="contributor">
+      <article class="contributor-details">
+        <div class="profile-header">
+          <img [src]="user.avatar_url" [alt]="user.login" class="profile-avatar" />
+          <div class="profile-name">
+            <h1>{{ user.name || user.login }}</h1>
+            <p class="handle">&#64;{{ user.login }}</p>
+          </div>
+        </div>
+
+        <p class="profile-bio">{{ user.bio }}</p>
+
+        <div class="more-info">
+          <span> {{ user.location }} </span>
+          <span> {{ user.company }} </span>
+          <span>Joined GitHub in {{ user.created_at | date: 'y' }} </span>
+        </div>
+
+        <button class="save-contributor button">Save Contributor</button>
+        <a [href]="user.html_url" target="_blank" rel="noopener noreferrer" class="github-btn button">
+          <span>Open on GitHub</span>
+          <lucide-icon [img]="ExternalLinkIcon" [size]="16"></lucide-icon>
+        </a>
+      </article>
+
+      <div class="contributor-contributions">
+          <div class="summary-cards">
+            @for (card of cards(); track card.id) {
+                <div class="card-detail">
+                    <h4>{{ card.name }}</h4>
+                    <span> {{ card.value | number }} </span>
+                </div>
+            }
+        </div>
+
+        <div class="contribution-card">
+          <h3 class="bar-title">{{ cardTitle }}</h3>
+
+          <!-- Segmented Progress Bar -->
+          <div class="progress-track" role="img" [attr.aria-label]="cardTitle">
+            @for (item of segments(); track item.label) {
+              <div
+                class="progress-segment"
+                [style.width.%]="item.percentage"
+                [style.background-color]="item.color"
+                [title]="item.label + ': ' + item.percentage + '%'"
+              ></div>
+            }
+          </div>
+
+          <!-- Legend -->
+          <ul class="legend">
+            @for (item of segments(); track item.label) {
+              <li class="legend-item">
+                <span class="dot" [style.background-color]="item.color"></span>
+                <span class="label">{{ item.label }}</span>
+                <span class="percentage">{{ item.percentage }}%</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="repositories">
+          <h2>Angular Repositories (4)</h2>
+          <div class="repositories-cards">
+            <article class="repository">
+              <h3>angular/angular</h3>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <figure class="repo-data">
+                <span>2000</span>
+                <figcaption>contributions by {{user.name}}</figcaption>
+              </figure>
+            </article>
+            <article class="repository">
+              <h3>angular/angular</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Earum, adipisci.</p>
+              <figure class="repo-data">
+                <span>5040</span>
+                <figcaption>contributions by {{user.name}}</figcaption>
+              </figure>
+            </article>
+            <article class="repository">
+              <h3>angular/angular</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Earum, adipisci.</p>
+              <figure class="repo-data">
+                <span>2099</span>
+                <figcaption>contributions by {{user.name}}</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <p class="loading-text">Loading contributor profile...</p>
+  }
+</div>

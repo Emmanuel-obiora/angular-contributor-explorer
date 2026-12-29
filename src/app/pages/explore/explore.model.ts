@@ -9,9 +9,8 @@ export interface Contributor {
   followers: number;
   public_repos: number;
   public_gists: number;
-}
-
-export interface ContributorsResponse {
-  data: Contributor[];
-  fetchedAt: string;
+  bio: string | null;
+  company: string | null;
+  location: string | null;
+  created_at: string | null
 }

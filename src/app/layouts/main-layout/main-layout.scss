@@ -1,3 +1,5 @@
+@use '../../../styles.scss' as *;
+
 .layout-wrapper {
   display: flex;
   flex-direction: column;
@@ -6,4 +8,5 @@
 
 .layout-content {
   flex: 1; // Pushes the footer to the bottom when page content is short
+  background-color: $line;
 }

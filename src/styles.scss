@@ -17,6 +17,8 @@ body {
   font-weight: 400;
   background-color: transparent;
   height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 // header, text
@@ -33,3 +35,5 @@ $line: hsl(245, 27%, 92%);
 $indigo: hsl(250, 59%, 48%);
 
 $black: hsl(0, 0%, 0%);
+
+$gray: hsl(220, 9%, 46%);

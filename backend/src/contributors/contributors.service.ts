@@ -29,6 +29,10 @@ export class ContributorsService {
     followers: number;
     public_repos: number;
     public_gists: number;
+    bio: string | null;
+    company: string | null;
+    location: string | null;
+    created_at: string | null;
   }> {
     const res = await fetch(`https://api.github.com/users/${login}`, {
       headers: this.getHeaders(),
@@ -36,7 +40,7 @@ export class ContributorsService {
 
     if (!res.ok) {
         console.warn(`Failed to fetch profile for ${login}: HTTP ${res.status}`);
-        return { name: null, followers: 0, public_repos: 0, public_gists: 0 };
+        return { name: null, followers: 0, public_repos: 0, public_gists: 0, bio: null, company: null, location: null, created_at: null };
     }
 
     const profile = await res.json();
@@ -45,6 +49,11 @@ export class ContributorsService {
       followers: profile.followers ?? 0,
       public_repos: profile.public_repos ?? 0,
       public_gists: profile.public_gists ?? 0,
+      bio: profile.bio ?? null,
+      company: profile.company ?? null,
+      location: profile.location ?? null,
+      created_at: profile.created_at ?? null
+
     };
   }
 
@@ -102,7 +111,11 @@ export class ContributorsService {
             followers: profile.followers,
             public_repos: profile.public_repos,
             public_gists: profile.public_gists,
-            lastSync: fetchedAt
+            bio: profile.bio,
+            company: profile.company,
+            location: profile.location,
+            created_at: profile.created_at
+            
           };
         }),
       );

@@ -63,7 +63,6 @@
           <!-- User / Bot Badge -->
           <td>
             <span class="contributions">
-                <!-- <lucide-icon [img]="contributionIcon" [size]="16"></lucide-icon> -->
               {{ contributor.contributions | number }}
             </span>
           </td>
@@ -107,7 +106,7 @@
               @if (openMenuUserId() === contributor.id) {
                 <div class="dropdown-menu" (click)="$event.stopPropagation()">
                   <a
-                    [routerLink]="['/contributors', contributor.id]"
+                    [routerLink]="['/contributor', contributor.id]"
                     class="dropdown-item"
                     (click)="openMenuUserId.set(null)"
                   >

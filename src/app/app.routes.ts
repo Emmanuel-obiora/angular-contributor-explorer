@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { Home } from './pages/home/home';
-import { Explore } from './pages/explore/explore';
+import { Explore } from './pages/explore/explore'; 
+import { ContributorDetails } from './pages/contributor-details/contributor-details';
 
 export const routes: Routes = [
     // Pages WITHOUT Header & Footer
@@ -29,8 +30,12 @@ export const routes: Routes = [
                 component: Explore,
             },
             { 
-                path: 'contributor/:id', 
+                path: 'contributors', 
                 component: Explore,
+            },
+            { 
+                path: 'contributor/:id', 
+                component: ContributorDetails,
             },
             { 
                 path: 'saved', 

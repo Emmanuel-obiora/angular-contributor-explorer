@@ -9,5 +9,8 @@ export interface Contributor {
     followers: number;
     public_repos: number;
     public_gists: number;
-    lastSync: string;
+    bio: string | null;
+    company: string | null;
+    location: string | null;
+    created_at: string | null;
 }
