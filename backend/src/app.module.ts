@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
+import { CacheModule } from '@nestjs/cache-manager';
+
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ContributorsModule } from './contributors/contributors.module';
@@ -19,6 +21,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ContributorsModule,
     RepositoryModule,
+    CacheModule.register({
+      isGlobal: true, // Shares the exact same cache store across all modules/services
+      ttl: 60000,     // Default TTL in milliseconds (60s)
+    }),
   ],
   controllers: [AppController],
   providers: [AppService],

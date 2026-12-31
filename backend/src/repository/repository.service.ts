@@ -1,17 +1,34 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 
-import { ContributorActivity } from './repository.model';
+import {
+  ContributorActivity,
+  RepositoryDetails,
+  RepoContributorSummary,
+} from './repository.model';
+import { Contributor } from '../contributors/contributors.model';
+import { ContributorsService } from '../contributors/contributors.service';
 
 @Injectable()
 export class RepositoryService {
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly contributorsService: ContributorsService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+  ) {}
 
   private activityCache = new Map<
     string,
     { data: ContributorActivity; expiresAt: number }
   >();
   private readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+  private repoCache = new Map<
+    string,
+    { data: RepositoryDetails; expiresAt: number }
+  >();
 
   private getHeaders(): Record<string, string> {
     const token = this.config.get<string>('GITHUB_TOKEN');
@@ -53,10 +70,7 @@ export class RepositoryService {
     const api = this.config.get<string>('GITHUB_API_BASE_URL');
     const query = encodeURIComponent(`repo:${repoFullName} author:${login}`);
     const url = `${api}/search/commits?q=${query}&per_page=1`;
-    const res = await fetch(
-      url,
-      { headers: this.getHeaders() },
-    );
+    const res = await fetch(url, { headers: this.getHeaders() });
 
     if (!res.ok) return 0;
 
@@ -90,7 +104,6 @@ export class RepositoryService {
     const payload = await res.json();
     const items = (payload.items ?? []) as any[];
     // console.log(`Showing 1 of ${items.length}:`, items.slice(0, 1));
-
 
     const repoMap = new Map<
       string,
@@ -154,10 +167,12 @@ export class RepositoryService {
     );
 
     // 3. Attach the repo's total contribution count onto each commit item cleanly
-    const featuresAndCommits = rawCommits.map(({ fullName, ...commit }) => ({
-      ...commit,
-      repoTotalContributions: repoMap.get(fullName)?.totalCommitsCount ?? 0,
-    })).sort((a, b) => b.repoTotalContributions - a.repoTotalContributions,);
+    const featuresAndCommits = rawCommits
+      .map(({ fullName, ...commit }) => ({
+        ...commit,
+        repoTotalContributions: repoMap.get(fullName)?.totalCommitsCount ?? 0,
+      }))
+      .sort((a, b) => b.repoTotalContributions - a.repoTotalContributions);
 
     // Sort repositories and components by highest activity
     const repositoriesContributedTo = Array.from(repoMap.values()).sort(
@@ -188,5 +203,104 @@ export class RepositoryService {
       componentsAndPackages,
       featuresAndCommits,
     };
+  }
+
+  //  To retrieve the repository details of a repo a user contributed to
+  async readData(key: string): Promise<Contributor[] | undefined> {
+    const cached = await this.cacheManager.get<Contributor[]>(key);
+
+    if (cached !== undefined && cached !== null) {
+      return cached;
+    }
+    return undefined;
+  }
+
+  async getRepositoryDetails(
+    owner: string,
+    repo: string,
+  ): Promise<RepositoryDetails> {
+    const cacheKey = `${owner.toLowerCase()}/${repo.toLowerCase()}`;
+    const cached = this.repoCache.get(cacheKey);
+
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data;
+    }
+
+    const contributorsCached = await this.readData('contributors');
+
+    // 1. Fetch repository metadata & contributors list in parallel
+    const api = this.config.get<string>('GITHUB_API_BASE_URL');
+    const [repoRes, contributorsRes] = await Promise.all([
+      fetch(`${api}/${owner}/${repo}`, {
+        headers: this.getHeaders(),
+      }),
+      fetch(`${api}/${owner}/${repo}/contributors?per_page=100`, {
+        headers: this.getHeaders(),
+      }),
+    ]);
+
+    if (!repoRes.ok) {
+      throw new NotFoundException(`Repository ${owner}/${repo} not found`);
+    }
+
+    const repoData = await repoRes.json();
+    const rawContributors = contributorsRes.ok
+      ? ((await contributorsRes.json()) as any[])
+      : [];
+
+    // Filter out bots
+    // const humanContributors = rawContributors.filter(
+    //   (c) => c.type === 'User' && c.login !== 'angular-robot',
+    // );
+
+    // 2. Enrich top 30 contributors with their display name (reusing cached list if available)
+    const cachedUsersMap = new Map(
+      (contributorsCached ?? []).map((u) => [u.login.toLowerCase(), u.name]),
+    );
+
+    const enrichedContributors: RepoContributorSummary[] = await Promise.all(
+      rawContributors.slice(0, 30).map(async (item) => {
+        let displayName = cachedUsersMap.get(item.login.toLowerCase()) ?? null;
+
+        if (
+          displayName === null &&
+          !cachedUsersMap.has(item.login.toLowerCase())
+        ) {
+          const profile = await this.contributorsService.fetchUserProfile(item.login);
+          displayName = profile.name;
+        }
+
+        return {
+          id: item.id,
+          login: item.login,
+          name: displayName,
+          avatar_url: item.avatar_url,
+          contributions: item.contributions,
+          html_url: item.html_url,
+        };
+      }),
+    );
+
+    const result: RepositoryDetails = {
+      name: repoData.name,
+      fullName: repoData.full_name,
+      description: repoData.description ?? null,
+      htmlUrl: repoData.html_url,
+      stars: repoData.stargazers_count ?? 0,
+      forks: repoData.forks_count ?? 0,
+      openIssues: repoData.open_issues_count ?? 0,
+      mainLanguage: repoData.language ?? null,
+      contributorsPageUrl: `https://github.com/${repoData.full_name}/graphs/contributors`,
+      contributors: enrichedContributors,
+    };
+
+
+
+    this.repoCache.set(cacheKey, {
+      data: result,
+      expiresAt: Date.now() + this.CACHE_TTL_MS,
+    });
+
+    return result;
   }
 }

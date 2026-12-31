@@ -3,8 +3,11 @@ import {
   NotFoundException,
   BadGatewayException,
   ServiceUnavailableException,
+  Inject
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 
 import { Contributor } from './contributors.model';
 import { ContributorActivity } from '../repository/repository.model';
@@ -12,12 +15,11 @@ import { RepositoryService } from '../repository/repository.service';
 
 @Injectable()
 export class ContributorsService {
-  private cache: { data: Contributor[]; expiresAt: number } | null = null;
-  private readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
   constructor(
     private readonly config: ConfigService,
-    private readonly repositoryService: RepositoryService
+    private readonly repositoryService: RepositoryService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache
   ) {}
 
   private getHeaders(): Record<string, string> {
@@ -30,7 +32,7 @@ export class ContributorsService {
   }
 
   // Enriches a single contributor with name, followers, repos, and gists
-  private async fetchUserProfile(login: string): Promise<{
+  async fetchUserProfile(login: string): Promise<{
     name: string | null;
     followers: number;
     public_repos: number;
@@ -59,16 +61,25 @@ export class ContributorsService {
       company: profile.company ?? null,
       location: profile.location ?? null,
       created_at: profile.created_at ?? null
-
     };
+  }
+
+  async saveData(key: string, data: Contributor[], ttl: number) {
+    await this.cacheManager.set(key, data, ttl);
+  }
+
+  async readData(key: string) {
+    const cached = await this.cacheManager.get<Contributor>(key);
+
+    if (cached !== undefined && cached !== null) {
+      return cached;
+    }
   }
 
   // 1. GET ALL CONTRIBUTORS (with name, followers, repos, gists + statutory fields)
   async getAll(): Promise<Contributor[]> {
     // Return cached list if still valid
-    if (this.cache && Date.now() < this.cache.expiresAt) {
-      return this.cache.data;
-    }
+    this.readData('contributors');
 
     const rawUsers: any[] = [];
 
@@ -130,10 +141,7 @@ export class ContributorsService {
     // Ensure sorted by contributions descending
     enriched.sort((a, b) => b.contributions - a.contributions);
 
-    this.cache = {
-      data: enriched,
-      expiresAt: Date.now() + this.CACHE_TTL_MS,
-    };
+    this.saveData('contributors', enriched, 60000)
 
     return enriched;
   }

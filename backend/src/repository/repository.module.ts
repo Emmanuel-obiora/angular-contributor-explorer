@@ -3,9 +3,10 @@ import { ConfigModule } from '@nestjs/config';
 
 import { RepositoryService } from './repository.service';
 import { RepositoryController } from './repository.controller';
+import { ContributorsModule } from '../contributors/contributors.module';
 
 @Module({
-    imports: [ConfigModule.forRoot({ isGlobal: true })],
+    imports: [ConfigModule.forRoot({ isGlobal: true }), ContributorsModule],
     controllers: [RepositoryController],
     providers: [RepositoryService],
     exports: [RepositoryService]

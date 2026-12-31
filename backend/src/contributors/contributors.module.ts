@@ -7,6 +7,7 @@ import { RepositoryModule } from '../repository/repository.module';
 @Module({
     imports: [ConfigModule.forRoot({ isGlobal: true }), RepositoryModule],
     controllers: [ContributorsController],
-    providers: [ContributorsService]
+    providers: [ContributorsService],
+    exports: [ContributorsService]
 })
 export class ContributorsModule {}
