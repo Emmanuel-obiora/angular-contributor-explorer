@@ -5,14 +5,20 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { Contributor } from './contributors.model';
+import { ContributorActivity } from '../repository/repository.model';
+import { RepositoryService } from '../repository/repository.service';
 
 @Injectable()
 export class ContributorsService {
   private cache: { data: Contributor[]; expiresAt: number } | null = null;
   private readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly repositoryService: RepositoryService
+  ) {}
 
   private getHeaders(): Record<string, string> {
     const token = this.config.get<string>('GITHUB_TOKEN');
@@ -95,7 +101,6 @@ export class ContributorsService {
 
     for (let i = 0; i < rawUsers.length; i += batchSize) {
       const slice = rawUsers.slice(i, i + batchSize);
-       const fetchedAt = new Date().toISOString();
 
       const batchResults = await Promise.all(
         slice.map(async (item) => {
@@ -115,7 +120,6 @@ export class ContributorsService {
             company: profile.company,
             location: profile.location,
             created_at: profile.created_at
-            
           };
         }),
       );
@@ -141,14 +145,19 @@ export class ContributorsService {
   }
 
   // 3. GET CONTRIBUTOR BY ID
-  async getById(id: number): Promise<Contributor> {
-    const all = await this.getAll();
-    const contributor = all.find((c) => c.id === id);
+  async getById(id: number): Promise<Contributor & { activity: ContributorActivity }> {
+    const data = await this.getAll();
+    const contributor = data.find((c) => c.id === id);
 
     if (!contributor) {
       throw new NotFoundException(`Contributor with ID ${id} not found`);
     }
 
-    return contributor;
+    const activity = await this.repositoryService.getContributorActivity(contributor.login);
+
+    return {
+      ...contributor,
+      activity,
+    };
   }
 }

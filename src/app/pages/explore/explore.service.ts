@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, of } from 'rxjs';
 
 import { Contributor } from './explore.model';
+import { UserDetails } from './explore.model';
 
 @Injectable({
   providedIn: 'root'
@@ -38,7 +39,7 @@ export class ExploreService {
    * GET /contributors/:id
    * Retrieves a single contributor by their GitHub numeric ID
    */
-  getContributorById(id: number): Observable<Contributor> {
-    return this.http.get<Contributor>(`${this.baseUrl}/${id}`);
+  getContributorById(id: number): Observable<UserDetails> {
+    return this.http.get<UserDetails>(`${this.baseUrl}/${id}`);
   }
 }

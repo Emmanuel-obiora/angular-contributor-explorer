@@ -35,3 +35,47 @@
   created_at: '2011-10-02T10:48:18Z',
   updated_at: '2026-11-18T21:22:20Z'
 } -->
+
+<!-- {
+  "id": 479713,
+  "login": "atscott",
+  "name": "Andrew Scott",
+  "avatar_url": "https://avatars.githubusercontent.com/u/479713?v=4",
+  "html_url": "https://github.com/atscott",
+  "contributions": 1514,
+  "type": "User",
+  "followers": 257,
+  "public_repos": 92,
+  "public_gists": 12,
+  "bio": null,
+  "company": "@google ",
+  "location": "Portland",
+  "created_at": "2010-11-13T03:42:23Z",
+  "activity": {
+    "repositoriesContributedTo": [
+      {
+        "name": "angular",
+        "fullName": "angular/angular",
+        "htmlUrl": "https://github.com/angular/angular",
+        "recentCommitsCount": 20
+      }
+    ],
+    "componentsAndPackages": [
+      {
+        "scope": "compiler-cli",
+        "count": 9
+      }
+    ],
+    "featuresAndCommits": [
+      {
+        "sha": "fc1b99a",
+        "type": "other",
+        "scope": "general",
+        "summary": "712a14a docs: clarify service worker policy for bug fixes in adev",
+        "repo": "skills",
+        "date": "2026-12-28T22:46:48.000Z",
+        "url": "https://github.com/angular/skills/commit/fc1b99ac5fff78c7d6bf1e788bf008e62cdf3eac"
+      }
+    ]
+  }
+} -->

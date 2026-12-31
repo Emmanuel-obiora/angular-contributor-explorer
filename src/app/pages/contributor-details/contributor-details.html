@@ -32,11 +32,13 @@
 
       <div class="contributor-contributions">
           <div class="summary-cards">
-            @for (card of cards(); track card.id) {
-                <div class="card-detail">
-                    <h4>{{ card.name }}</h4>
-                    <span> {{ card.value | number }} </span>
+            @for (comp of user.activity.componentsAndPackages; track comp.scope) {
+                <div class="card-detail" (click)="toggleScopeFilter(comp.scope)" [class.active]="clickedSummaryCard() === comp.scope">
+                    <h4>{{ comp.scope }}</h4>
+                    <span> {{ comp.count| number }} </span>
                 </div>
+            }@empty {
+              <p class="empty-msg">No scoped packages detected.</p>
             }
         </div>
 
@@ -45,55 +47,84 @@
 
           <!-- Segmented Progress Bar -->
           <div class="progress-track" role="img" [attr.aria-label]="cardTitle">
-            @for (item of segments(); track item.label) {
+            @for (repo of user.activity.repositoriesContributedTo; track repo.fullName) {
               <div
                 class="progress-segment"
-                [style.width.%]="item.percentage"
-                [style.background-color]="item.color"
-                [title]="item.label + ': ' + item.percentage + '%'"
+                [style.width.%]="repo.totalCommitsCount"
+                [style.background-color]="getRepoColor(repo)"
+                [title]="repo.name + ': ' + repo.totalCommitsCount"
               ></div>
             }
           </div>
 
           <!-- Legend -->
           <ul class="legend">
-            @for (item of segments(); track item.label) {
+            @for (repo of user.activity.repositoriesContributedTo; track repo.fullName) {
               <li class="legend-item">
-                <span class="dot" [style.background-color]="item.color"></span>
-                <span class="label">{{ item.label }}</span>
-                <span class="percentage">{{ item.percentage }}%</span>
+                <span class="dot" [style.background-color]="getRepoColor(repo)"></span>
+                <span class="label">{{ repo.fullName }}</span>
+                <span class="percentage">{{ getCommitPercentage(repo.totalCommitsCount) | percent }}</span>
               </li>
             }
           </ul>
         </div>
 
         <div class="repositories">
-          <h2>Angular Repositories (4)</h2>
+          <div class="repositories-header">
+            <h2>Angular Repositories {{ filteredCommits().length }}</h2>
+
+            <div class="filter-tabs">
+              <button
+                type="button"
+                [class.active]="selectedCommitType() === 'ALL'"
+                (click)="selectedCommitType.set('ALL')"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                [class.active]="selectedCommitType() === 'feat'"
+                (click)="selectedCommitType.set('feat')"
+              >
+                Features
+              </button>
+              <button
+                type="button"
+                [class.active]="selectedCommitType() === 'fix'"
+                (click)="selectedCommitType.set('fix')"
+              >
+                Bug Fixes
+              </button>
+              <button
+                type="button"
+                [class.active]="selectedCommitType() === 'perf'"
+                (click)="selectedCommitType.set('perf')"
+              >
+                Performance
+              </button>
+            </div>
+          </div>
+
+          @if (selectedScope(); as activeScope) {
+            <div class="active-filter-bar">
+              <span>Filtered by component: <strong>{{ activeScope }}</strong></span>
+              <button type="button" (click)="selectedScope.set(null); clickedSummaryCard.set('')">Clear filter</button>
+            </div>
+          }
+
           <div class="repositories-cards">
-            <article class="repository">
-              <h3>angular/angular</h3>
-              <p>Lorem ipsum dolor sit amet.</p>
-              <figure class="repo-data">
-                <span>2000</span>
-                <figcaption>contributions by {{user.name}}</figcaption>
-              </figure>
-            </article>
-            <article class="repository">
-              <h3>angular/angular</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Earum, adipisci.</p>
-              <figure class="repo-data">
-                <span>5040</span>
-                <figcaption>contributions by {{user.name}}</figcaption>
-              </figure>
-            </article>
-            <article class="repository">
-              <h3>angular/angular</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Earum, adipisci.</p>
-              <figure class="repo-data">
-                <span>2099</span>
-                <figcaption>contributions by {{user.name}}</figcaption>
-              </figure>
-            </article>
+            @for (commit of filteredCommits(); track commit.sha) {
+              <article class="repository">
+                <h3> {{commit.scope}} </h3>
+                <p> {{commit.summary}} </p>
+                <figure class="repo-data">
+                  <span class="total-commits"> {{commit.repoTotalContributions | number}} </span>
+                  <figcaption>contributions by {{user.name}}</figcaption>
+                </figure>
+              </article>
+            }@empty {
+              <li class="empty-msg">No contributions match the selected filter.</li>
+            }
           </div>
         </div>
       </div>

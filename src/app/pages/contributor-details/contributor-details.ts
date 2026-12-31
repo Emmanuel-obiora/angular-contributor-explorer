@@ -6,21 +6,20 @@ import {
   BookOpen,
   FileCode,
   GitCommit,
-  ExternalLink
+  ExternalLink,
 } from 'lucide-angular';
-import { DecimalPipe, DatePipe } from '@angular/common';
+import { DecimalPipe, DatePipe, PercentPipe } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ExploreService } from '../explore/explore.service';
-
-import { StatCard } from './contribution-details.interface';
 import { ContributionSegment } from './contribution-details.interface';
+import { UserDetails } from '../explore/explore.model';
 
 @Component({
   selector: 'app-contributor-details',
-  imports: [LucideAngularModule, DecimalPipe, RouterLink, DatePipe],
+  imports: [LucideAngularModule, DecimalPipe, RouterLink, DatePipe, PercentPipe],
   templateUrl: './contributor-details.html',
   styleUrl: './contributor-details.scss',
 })
@@ -28,7 +27,9 @@ export class ContributorDetails {
   private readonly exploreService = inject(ExploreService);
   private readonly route = inject(ActivatedRoute);
 
-  cardTitle = 'Where the work goes';
+  clickedSummaryCard = signal<string | null>('');
+
+  cardTitle = 'Where the work goes - All Commits';
 
   readonly ArrowLeftIcon = ArrowLeft;
   readonly UsersIcon = Users;
@@ -38,7 +39,7 @@ export class ContributorDetails {
   readonly ExternalLinkIcon = ExternalLink;
 
 
-  selectedContributor = toSignal(
+  selectedContributor = toSignal<UserDetails | null>(
     this.route.paramMap.pipe(
       map(params => Number(params.get('id'))),
       switchMap(id => this.exploreService.getContributorById(id)),
@@ -47,38 +48,59 @@ export class ContributorDetails {
     { initialValue: null }
   );
 
-  cards = computed<StatCard[]>(() => {
-    const contributor = this.selectedContributor();
-    
-    return [
-      {
-        id: 1,
-        name: 'Contributions',
-        value: contributor?.contributions,
-      },
-      {
-        id: 2,
-        name: 'Followers',
-        value: contributor?.followers,
-      },
-      {
-        id: 3,
-        name: 'Public repos',
-        value: contributor?.public_repos,
-      },
-      {
-        id: 4,
-        name: 'Public gist',
-        value: contributor?.public_gists,
-      },
-    ];
+   // Interactive filter signals for the commits & features list
+  selectedCommitType = signal<'ALL' | 'feat' | 'fix' | 'perf'>('ALL');
+  selectedScope = signal<string | null>(null);
+
+  // Derived filtered commits list
+  filteredCommits = computed(() => {
+    const user = this.selectedContributor();
+    if (!user) return [];
+
+    const typeFilter = this.selectedCommitType();
+    const scopeFilter = this.selectedScope();
+
+    return user.activity.featuresAndCommits.filter(commit => {
+      const matchesType = typeFilter === 'ALL' || commit.type === typeFilter;
+      const matchesScope = !scopeFilter || commit.scope === scopeFilter;
+      return matchesType && matchesScope;
+    });
   });
 
-  segments = signal<ContributionSegment[]>([
-    { label: 'angular', percentage: 56, color: '#dd0031' },
-    { label: 'components', percentage: 24, color: '#3b82f6' },
-    { label: 'angular-cli', percentage: 14, color: '#10b981' },
-    { label: 'others', percentage: 6, color: '#9ca3af' },
-  ]);
+  toggleScopeFilter(scope: string): void {
+    this.selectedScope.update(current => (current === scope ? null : scope));
+
+    this.clickedSummaryCard.set(scope);
+  }
+
+  getRepoColor(user: ContributionSegment): string {
+    const repoName = user.name ?? '';
+    let hash = 0;
+
+    for (let i = 0; i < repoName.length; i++) {
+      hash = repoName.charCodeAt(i) + ((hash << 5) - hash);
+    }
+
+    const index = Math.abs(hash) % this.avatarColors.length;
+    return this.avatarColors[index];
+  }
+
+  private readonly avatarColors = [
+    '#b31459', // Rose Pink
+    '#4a32c3',  // Indigo
+    '#059669', // Emerald Green
+    '#9ca3af',
+    '#3b82f6'
+  ];
+
+  totalContributorCommits = computed(() => {
+    const repos = this.selectedContributor()?.activity?.repositoriesContributedTo ?? [];
+    return repos.reduce((sum, repo) => sum + (repo.totalCommitsCount ?? 0), 0);
+  });
+
+  getCommitPercentage(userCommits: number): number {
+    const total = this.totalContributorCommits();
+    return total > 0 ? userCommits / total : 0;
+  }
 
 }
