@@ -26,10 +26,13 @@ import { UserDetails } from '../explore/explore.model';
 export class ContributorDetails {
   private readonly exploreService = inject(ExploreService);
   private readonly route = inject(ActivatedRoute);
+  private paramMap = toSignal(this.route.paramMap);
 
   clickedSummaryCard = signal<string | null>('');
 
   cardTitle = 'Where the work goes - All Commits';
+  routeParam = this.paramMap()?.get('id') ?? '';
+  currentUrl = this.routeParam;
 
   readonly ArrowLeftIcon = ArrowLeft;
   readonly UsersIcon = Users;

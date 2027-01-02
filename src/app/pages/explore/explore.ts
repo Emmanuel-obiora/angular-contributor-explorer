@@ -64,9 +64,14 @@ export class Explore {
   }
 
   getInitials(user: Contributor): string {
-    const name = user.name?.charAt(0) ?? '';
-    // const last = user.lastName?.charAt(0) ?? '';
-    return name.toUpperCase();
+    const parts = user.name?.trim().split(/\s+/) ?? [];
+    if (parts?.length === 1) {
+      return parts[0][0].toUpperCase();
+    }   
+    const firstInitial = parts[0][0];
+    const lastInitial = parts[parts.length - 1][0];
+
+    return `${firstInitial}${lastInitial}`.toUpperCase();
   }
 
   getAvatarColor(user: Contributor): string {
@@ -84,6 +89,8 @@ export class Explore {
   private readonly avatarColors = [
     '#b31459', // Rose Pink
     '#4a32c3',  // Indigo
-    '#059669' // Emerald Green
+    '#059669', // Emerald Green
+    '#9ca3af',
+    '#3b82f6'
   ];
 }

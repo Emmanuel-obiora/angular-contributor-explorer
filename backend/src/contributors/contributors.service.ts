@@ -3,7 +3,8 @@ import {
   NotFoundException,
   BadGatewayException,
   ServiceUnavailableException,
-  Inject
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
@@ -18,6 +19,7 @@ export class ContributorsService {
 
   constructor(
     private readonly config: ConfigService,
+    @Inject(forwardRef(() => RepositoryService))
     private readonly repositoryService: RepositoryService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache
   ) {}

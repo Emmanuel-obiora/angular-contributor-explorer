@@ -6,6 +6,7 @@ import { catchError, of, tap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
 import { ExploreService } from '../explore.service';
+import { Contributor } from '../explore.model';
 
 @Component({
   selector: 'app-contributor-table',
@@ -42,7 +43,7 @@ export class ContributorTable {
   searchQuery = signal<string>('');
   selectedType = signal<string>('ALL');
   currentPage = signal<number>(1);
-  pageSize = signal<number>(20);
+  pageSize = signal<number>(30);
 
   // Filtered list derived from contributors()
   filteredContributors = computed(() => {
@@ -76,8 +77,15 @@ export class ContributorTable {
     this.failedImageIds.update(ids => new Set(ids).add(id));
   }
 
-  getInitials(login: string): string {
-    return login.slice(0, 2).toUpperCase();
+  getInitials(contributor: Contributor): string {
+    const parts = contributor.name?.trim().split(/\s+/) ?? [];
+     if (parts?.length === 1) {
+      return parts[0][0].toUpperCase();
+    }
+    const firstInitial = parts[0][0];
+    const lastInitial = parts[parts.length - 1][0];
+
+    return `${firstInitial}${lastInitial}`.toUpperCase();
   }
 
   getAvatarColor(login: string): string {

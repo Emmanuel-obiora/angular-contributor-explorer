@@ -1,4 +1,11 @@
-import { Injectable, NotFoundException, Inject } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+  BadGatewayException,
+  ServiceUnavailableException
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
@@ -15,6 +22,7 @@ import { ContributorsService } from '../contributors/contributors.service';
 export class RepositoryService {
   constructor(
     private readonly config: ConfigService,
+    @Inject(forwardRef(() => ContributorsService))
     private readonly contributorsService: ContributorsService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
@@ -231,15 +239,22 @@ export class RepositoryService {
     // 1. Fetch repository metadata & contributors list in parallel
     const api = this.config.get<string>('GITHUB_API_BASE_URL');
     const [repoRes, contributorsRes] = await Promise.all([
-      fetch(`${api}/${owner}/${repo}`, {
+      fetch(`${api}/repos/${owner}/${repo}`, {
         headers: this.getHeaders(),
       }),
-      fetch(`${api}/${owner}/${repo}/contributors?per_page=100`, {
+      fetch(`${api}/repos/${owner}/${repo}/contributors?per_page=100`, {
         headers: this.getHeaders(),
       }),
     ]);
 
     if (!repoRes.ok) {
+    //   const errorBody = await repoRes.text();
+      if (repoRes.status === 401) {
+        throw new BadGatewayException('Invalid or expired GITHUB_TOKEN in backend .env');
+      }
+      if (repoRes.status === 403 || repoRes.status === 429) {
+        throw new ServiceUnavailableException('GitHub API rate limit reached');
+      }
       throw new NotFoundException(`Repository ${owner}/${repo} not found`);
     }
 
@@ -294,7 +309,7 @@ export class RepositoryService {
       contributors: enrichedContributors,
     };
 
-
+    // console.log(result);
 
     this.repoCache.set(cacheKey, {
       data: result,

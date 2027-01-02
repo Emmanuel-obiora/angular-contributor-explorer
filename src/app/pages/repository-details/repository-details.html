@@ -1,0 +1,51 @@
+@if(contributor(); as user){
+    @if(repoData(); as repo){
+        <section class="repo-details">
+            <div class="user-info">
+                <a class="previous-page" (click)="goBack()">Back to {{user.name}} </a>
+                <h1 class="repo-full_name"> {{repo.fullName}} </h1>
+                <p class="repo-summary"> {{repo.description}} </p>
+                <div class="repo-data">
+                    <div class="repo-data-card">
+                        <span class="activity-count"> {{repo.stars | number}} </span>
+                        <p class="activity-name">Stars</p>
+                    </div>
+                    <div class="repo-data-card">
+                        <span class="activity-count"> {{repo.forks | number}} </span>
+                        <p class="activity-name">Forks</p>
+                    </div>
+                    <div class="repo-data-card">
+                        <span class="activity-count"> {{repo.openIssues | number}} </span>
+                        <p class="activity-name">Open Issues</p>
+                    </div>
+                    <div class="repo-data-card">
+                        <span class="activity-count"> {{repo.mainLanguage}} </span>
+                        <p class="activity-name">Main Language</p>
+                    </div>
+                </div>
+            </div>
+            <div class="repo-contributors">
+                <div class="repo-contributors-header">
+                    <h3>Contributors to this repository</h3>
+                    <a [href]="repo.contributorsPageUrl" target="_blank" rel="noopener noreferrer" class="external-link" >view on GitHub</a>
+                </div>
+                <div class="repo-contributors-cards">
+                    @for(contributor of repoData()?.contributors; track contributor.id){
+                        <div class="contributor-profile">
+                            @if(contributor.avatar_url && !failedImageIds().has(contributor.id)){
+                                <img class="contributor-img" [src]="contributor.avatar_url" [alt]="contributor.login" (error)="onImageError(contributor.id)">
+                            }@else {
+                                <span class="avatar-fallback" [style.background-color]="getAvatarColor(contributor)">{{ getInitials(contributor) }}</span>
+                            }
+                            <div class="contributor-info">
+                                <strong class="contributor-info-name"> {{contributor.name}} </strong>
+                                <p class="contributor-info-contributions"> {{contributor.contributions | number}} contributions </p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+    }
+}

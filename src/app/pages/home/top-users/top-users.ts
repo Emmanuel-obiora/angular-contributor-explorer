@@ -31,8 +31,15 @@ export class TopUsers {
   }
 
   getInitials(user: Contributor): string {
-    const name = user.name?.charAt(0) ?? '';
-    return name.toUpperCase();
+    const parts = user.name?.trim().split(/\s+/) ?? [];
+     if (parts?.length === 1) {
+      return parts[0][0].toUpperCase();
+    }
+    
+    const firstInitial = parts[0][0];
+    const lastInitial = parts[parts.length - 1][0];
+
+    return `${firstInitial}${lastInitial}`.toUpperCase();
   }
 
   getAvatarColor(user: Contributor): string {
@@ -42,7 +49,6 @@ export class TopUsers {
     for (let i = 0; i < fullName.length; i++) {
       hash = fullName.charCodeAt(i) + ((hash << 5) - hash);
     }
-
     const index = Math.abs(hash) % this.avatarColors.length;
     return this.avatarColors[index];
   }
@@ -50,6 +56,8 @@ export class TopUsers {
   private readonly avatarColors = [
     '#b31459', // Rose Pink
     '#4a32c3',  // Indigo
-    '#059669' // Emerald Green
+    '#059669', // Emerald Green
+    '#9ca3af',
+    '#3b82f6'
   ];
 }

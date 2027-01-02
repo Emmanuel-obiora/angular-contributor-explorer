@@ -3,6 +3,7 @@ import { MainLayout } from './layouts/main-layout/main-layout';
 import { Home } from './pages/home/home';
 import { Explore } from './pages/explore/explore'; 
 import { ContributorDetails } from './pages/contributor-details/contributor-details';
+import { RepositoryDetails } from './pages/repository-details/repository-details';
 
 export const routes: Routes = [
     // Pages WITHOUT Header & Footer
@@ -36,6 +37,10 @@ export const routes: Routes = [
             { 
                 path: 'contributor/:id', 
                 component: ContributorDetails,
+            },
+            { 
+                path: 'repos/:owner/:repo', 
+                component: RepositoryDetails,
             },
             { 
                 path: 'saved', 

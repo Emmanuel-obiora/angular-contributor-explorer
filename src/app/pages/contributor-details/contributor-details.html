@@ -1,5 +1,5 @@
 <div class="details-container">
-  <a routerLink="/explore" class="back-link">
+  <a routerLink="/contributors" class="back-link">
     <lucide-icon [img]="ArrowLeftIcon" [size]="18"></lucide-icon>
     <span>Back to all Contributors</span>
   </a>
@@ -10,7 +10,7 @@
         <div class="profile-header">
           <img [src]="user.avatar_url" [alt]="user.login" class="profile-avatar" />
           <div class="profile-name">
-            <h1>{{ user.name || user.login }}</h1>
+            <h1>{{ user.name }}</h1>
             <p class="handle">&#64;{{ user.login }}</p>
           </div>
         </div>
@@ -24,22 +24,31 @@
         </div>
 
         <button class="save-contributor button">Save Contributor</button>
-        <a [href]="user.html_url" target="_blank" rel="noopener noreferrer" class="github-btn button">
+        <a
+          [href]="user.html_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="github-btn button"
+        >
           <span>Open on GitHub</span>
           <lucide-icon [img]="ExternalLinkIcon" [size]="16"></lucide-icon>
         </a>
       </article>
 
       <div class="contributor-contributions">
-          <div class="summary-cards">
-            @for (comp of user.activity.componentsAndPackages; track comp.scope) {
-                <div class="card-detail" (click)="toggleScopeFilter(comp.scope)" [class.active]="clickedSummaryCard() === comp.scope">
-                    <h4>{{ comp.scope }}</h4>
-                    <span> {{ comp.count| number }} </span>
-                </div>
-            }@empty {
-              <p class="empty-msg">No scoped packages detected.</p>
-            }
+        <div class="summary-cards">
+          @for (comp of user.activity.componentsAndPackages; track comp.scope) {
+            <div
+              class="card-detail"
+              (click)="toggleScopeFilter(comp.scope)"
+              [class.active]="clickedSummaryCard() === comp.scope"
+            >
+              <h4>{{ comp.scope }}</h4>
+              <span> {{ comp.count | number }} </span>
+            </div>
+          } @empty {
+            <p class="empty-msg">No scoped packages detected.</p>
+          }
         </div>
 
         <div class="contribution-card">
@@ -63,7 +72,9 @@
               <li class="legend-item">
                 <span class="dot" [style.background-color]="getRepoColor(repo)"></span>
                 <span class="label">{{ repo.fullName }}</span>
-                <span class="percentage">{{ getCommitPercentage(repo.totalCommitsCount) | percent }}</span>
+                <span class="percentage">{{
+                  getCommitPercentage(repo.totalCommitsCount) | percent
+                }}</span>
               </li>
             }
           </ul>
@@ -107,23 +118,31 @@
 
           @if (selectedScope(); as activeScope) {
             <div class="active-filter-bar">
-              <span>Filtered by component: <strong>{{ activeScope }}</strong></span>
-              <button type="button" (click)="selectedScope.set(null); clickedSummaryCard.set('')">Clear filter</button>
+              <span
+                >Filtered by component: <strong>{{ activeScope }}</strong></span
+              >
+              <button type="button" (click)="selectedScope.set(null); clickedSummaryCard.set('')">
+                Clear filter
+              </button>
             </div>
           }
 
           <div class="repositories-cards">
-            @for (commit of filteredCommits(); track commit.sha) {
-              <article class="repository">
-                <h3> {{commit.scope}} </h3>
-                <p> {{commit.summary}} </p>
-                <figure class="repo-data">
-                  <span class="total-commits"> {{commit.repoTotalContributions | number}} </span>
-                  <figcaption>contributions by {{user.name}}</figcaption>
-                </figure>
-              </article>
-            }@empty {
-              <li class="empty-msg">No contributions match the selected filter.</li>
+            @for (repo of user.activity.repositoriesContributedTo; track repo.fullName) {
+              @for (commit of filteredCommits(); track commit.sha) { 
+                <a class="repository" routerLink="/repos/{{ repo.fullName }}" [state]="{ returnUrl: currentUrl }">
+                  <h3>{{ commit.scope }}</h3>
+                  <p>{{ commit.summary }}</p>
+                  <figure class="repo-data">
+                    <span class="total-commits">
+                      {{ commit.repoTotalContributions | number }}
+                    </span>
+                    <figcaption>contributions by {{ user.name }}</figcaption>
+                  </figure>
+                </a>
+              } @empty {
+                <li class="empty-msg">No contributions match the selected filter.</li>
+              }
             }
           </div>
         </div>

@@ -7,7 +7,7 @@ import { RepositoryService } from './repository.service';
 export class RepositoryController {
     constructor (private readonly repositoryService: RepositoryService){}
     
-    @Get('repos/:owner/:repo')
+    @Get(':owner/:repo')
     getRepositoryDetails(
         @Param('owner') owner: string,
         @Param('repo') repo: string,
